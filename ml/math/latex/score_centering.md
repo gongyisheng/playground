@@ -1,5 +1,5 @@
 # Score Centering
-ref: [paper](https://arxiv.org/pdf/2609.20807), [3p blog](https://normaluhr.github.io/zh/p/score-function-centering)
+ref: [paper](https://arxiv.org/pdf/2609.20807), [blog1](https://normaluhr.github.io/zh/p/score-function-centering), [blog2](https://normaluhr.github.io/zh/p/score-function-centering-kl)
 
 RL objective:
 
@@ -46,3 +46,62 @@ $$
 s_\theta(a) = J_\theta(a) - \mathbb E_{v \sim p_\theta}\left[J_\theta(v)\right]
 $$
 
+when on policy
+
+$$
+\mathbb E_{a \sim p_\theta} \left[s_\theta(a)\right] = \mathbb E_{a \sim p_\theta} \left[J_\theta(a)\right] - \mathbb E_{v \sim p_\theta} \left[J_\theta(v)\right] = 0
+$$
+
+when off policy (this is what we usually get, due to kernels, quantization, rollout staleness)
+
+$$
+\mathbb E_{a \sim q_\theta} \left[s_\theta(a)\right] = \mathbb E_{a \sim q_\theta} \left[J_\theta(a)\right] - \mathbb E_{v \sim p_\theta} \left[J_\theta(v)\right] \neq 0
+$$
+
+this will be a problem when we are using advantage (reward - baseline), we want $g_p = \mathbb E_{a \sim p_\theta}\left[A(a)\,s_\theta(a)\right]$ but the sampler gives us $g_q$
+
+$$
+\begin{aligned}
+g_q &= \mathbb E_{a \sim q_\theta}\left[A(a)\,s_\theta(a)\right] \\
+    &= \mathbb E_{a \sim q_\theta}\left[(R(a) - b)\,s_\theta(a)\right] \\
+    &= \mathbb E_{a \sim q_\theta}\left[R(a)\,s_\theta(a)\right] - b \mathbb E_{a \sim q_\theta}\left[\,s_\theta(a)\right]
+\end{aligned}
+$$
+
+and we know $E_{a \sim q_\theta}\left[\,s_\theta(a)\right] \neq 0$ and the baseline term will have gradients
+
+option 1: exact importance sampling
+
+$$
+\mathbb E_{a \sim p_\theta} \left[A(a) s_\theta(a)\right] = \mathbb E_{a \sim q_\theta} \left[\frac{p_\theta(a)}{q_\theta(a)} A(a) s_\theta(a)\right] \\
+$$
+
+- problem: exact IS has high variance, we have to do tis/mis (truncated, which cause bias again), or increase batch size (expensive)
+
+option 2: score centering
+
+assume we define an alternative $\tilde s_\theta(a)$ instead of $s_\theta(a)$:
+
+$$
+\begin{aligned}
+\tilde s_\theta(a)
+    &= J_\theta(a) - \mathbb E_{v \sim q_\theta}\left[J_\theta(v)\right] \\
+    &= s_\theta(a) - \mathbb E_{v \sim q_\theta}\left[s_\theta(v)\right]
+\end{aligned}
+$$
+
+$$
+\text{where as} \quad \mathbb E_{v \sim q_\theta}\left[s_\theta(v)\right] =  \mathbb E_{u \sim p_\theta}\left[J_\theta(u)\right] - \mathbb E_{v \sim q_\theta}\left[J_\theta(v)\right]
+$$
+
+thus, we define $g_q^{SC}$ as
+
+$$
+\begin{aligned}
+g_q^{\mathrm{SC}}
+    &= \mathbb E_{a \sim q_\theta}\left[(R(a) - b)\,\tilde s_\theta(a)\right] \\
+    &= \mathbb E_{a \sim q_\theta}\left[R(a)\,\tilde s_\theta(a)\right]
+       - b\,\mathbb E_{a \sim q_\theta}\left[\tilde s_\theta(a)\right]\\
+    &= \operatorname{Cov}_{a \sim q_\theta}\left(R(a), J_\theta(a)\right)
+\end{aligned}
+$$
