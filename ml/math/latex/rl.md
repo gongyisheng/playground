@@ -33,7 +33,7 @@ for llm, log proba of a sequence is sum of log proba of its tokens
 
 thus, 
 ```math
-\nabla_\theta J=\mathbb E\left[\sum_{t=1}^{T}A_t\nabla_\theta\log\pi_\theta(y_t|s_t)\right]
+\nabla_\theta J=\mathbb E_{y\sim\pi_\theta}\left[\sum_{t=1}^{T}A_t\nabla_\theta\log\pi_\theta(y_t|s_t)\right]
 ```
 
 where $A_t$ is the advantage, used to replace the raw reward and reduce the variance of gradient estimation
