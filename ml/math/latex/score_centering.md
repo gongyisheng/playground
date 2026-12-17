@@ -66,24 +66,24 @@ $$
 \mathbb E_{a \sim q_\theta} \left[s_\theta(a)\right] = \mathbb E_{a \sim q_\theta} \left[J_\theta(a)\right] - \mathbb E_{v \sim p_\theta} \left[J_\theta(v)\right] \neq 0
 $$
 
-this will be a problem when we are using advantage (reward - baseline), we want $g_p = \mathbb E_{a \sim p_\theta}\left[A(a)\,s_\theta(a)\right]$ but the sampler gives us $g_q$
+this will be a problem when we are using advantage (reward - baseline), we want $g_p = \mathbb E_{a \sim p_\theta}\left[A(a) s_\theta(a)\right]$ but the sampler gives us $g_q$
 
 $$
 \begin{aligned}
-g_q &= \mathbb E_{a \sim q_\theta}\left[A(a)\,s_\theta(a)\right] \\
-    &= \mathbb E_{a \sim q_\theta}\left[(R(a) - b)\,s_\theta(a)\right] \\
-    &= \mathbb E_{a \sim q_\theta}\left[R(a)\,s_\theta(a)\right] - b \mathbb E_{a \sim q_\theta}\left[\,s_\theta(a)\right]
+g_q &= \mathbb E_{a \sim q_\theta}\left[A(a) s_\theta(a)\right] \\
+    &= \mathbb E_{a \sim q_\theta}\left[(R(a) - b) s_\theta(a)\right] \\
+    &= \mathbb E_{a \sim q_\theta}\left[R(a) s_\theta(a)\right] - b \mathbb E_{a \sim q_\theta}\left[s_\theta(a)\right]
 \end{aligned}
 $$
 
-and we know $E_{a \sim q_\theta}\left[\,s_\theta(a)\right] \neq 0$ and the baseline term will have gradients
+and we know $E_{a \sim q_\theta}\left[s_\theta(a)\right] \neq 0$ and the baseline term will have gradients
 
 from covariance's perspective
 
 $$
 \begin{aligned}
-g_q &= \mathbb E_{a \sim q_\theta}\left[A(a)\,s_\theta(a)\right] \\
-    &= \operatorname{Cov}_q (A(a), s_\theta(a)) + \mathbb E_q\left[A(a)\right] \mathbb E_q\left[s_\theta(a)\right]
+g_q &= \mathbb E_{a \sim q_\theta}\left[A(a) s_\theta(a)\right] \\
+    &= \mathrm{Cov}_ q (A(a), s_\theta(a)) + \mathbb E_q\left[A(a)\right] \mathbb E_q\left[s_\theta(a)\right]
 \end{aligned}
 $$
 
@@ -102,7 +102,7 @@ $$
 option 1: exact importance sampling
 
 $$
-\mathbb E_{a \sim p_\theta} \left[A(a) s_\theta(a)\right] = \mathbb E_{a \sim q_\theta} \left[\frac{p_\theta(a)}{q_\theta(a)} A(a) s_\theta(a)\right] \\
+\mathbb E_{a \sim p_\theta} \left[A(a) s_\theta(a)\right] = \mathbb E_{a \sim q_\theta} \left[\frac{p_\theta(a)}{q_\theta(a)} A(a) s_\theta(a)\right]
 $$
 
 problem: importance sampling corrects TIM at cost of increased variance, we have to do tis/mis in practice (truncated, which introduces bias again), or increase batch size (expensive)
@@ -128,10 +128,10 @@ thus, we define $g_q^{SC}$ as
 $$
 \begin{aligned}
 g_q^{\mathrm{SC}}
-    &= \mathbb E_{a \sim q_\theta}\left[(R(a) - b)\,\tilde s_\theta(a)\right] \\
-    &= \mathbb E_{a \sim q_\theta}\left[R(a)\,\tilde s_\theta(a)\right]
-       - b\,\mathbb E_{a \sim q_\theta}\left[\tilde s_\theta(a)\right]\\
-    &= \operatorname{Cov}_{q}\left(R(a), J_\theta(a)\right)
+    &= \mathbb E_{a \sim q_\theta}\left[(R(a) - b) \tilde s_\theta(a)\right] \\
+    &= \mathbb E_{a \sim q_\theta}\left[R(a) \tilde s_\theta(a)\right]
+       - b \mathbb E_{a \sim q_\theta}\left[\tilde s_\theta(a)\right]\\
+    &= \mathrm{Cov}_ q\left(R(a), J_\theta(a)\right)
 \end{aligned}
 $$
 
@@ -143,7 +143,7 @@ Rewiew following way to fix:
 
 ### importance sampling + score centering
 
-the idea is to derive the clean learning signal $\operatorname{Cov}_p(A(a), s_\theta)$ from $g_q^{SC}$
+the idea is to derive the clean learning signal $\mathrm{Cov}_ p(A(a), s_\theta)$ from $g_q^{SC}$
 
 assume importance sampling ratio is $w$
 
@@ -171,8 +171,8 @@ g_q^{IS,SC}
     &= \mathbb E_{a \sim q_\theta} \left[A(a)\tilde s_\theta^w \right] \\
     &= \mathbb E_{a \sim q_\theta} \left[A(a) w(a)s_\theta \right] \\
     &= \mathbb E_{a \sim p_\theta} \left[A(a) s_\theta \right] \\
-    &= \operatorname{Cov}_p(A(a), s_\theta) + \mathbb E_p\left[A(a)\right] \mathbb E_p\left[s_\theta\right] \\
-    &= \operatorname{Cov}_p(A(a), s_\theta)
+    &= \mathrm{Cov}_ p(A(a), s_\theta) + \mathbb E_p\left[A(a)\right] \mathbb E_p\left[s_\theta\right] \\
+    &= \mathrm{Cov}_ p(A(a), s_\theta)
 \end{aligned}
 $$
 
