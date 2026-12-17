@@ -1,6 +1,8 @@
 # Score Centering
 ref: [paper](https://arxiv.org/pdf/2609.20807), [blog1](https://normaluhr.github.io/zh/p/score-function-centering), [blog2](https://normaluhr.github.io/zh/p/score-function-centering-kl)
 
+note: blog2 is wrong on $2.3$ part, the algo differs from the paper
+
 ## Background
 
 RL objective:
@@ -173,3 +175,6 @@ g_q^{IS,SC}
     &= \operatorname{Cov}_p(A(a), s_\theta)
 \end{aligned}
 $$
+
+This makes the policy gradient clean but note that due to high variance of importance sampling, in practice we need to use tis/mis which will introduce bias
+
