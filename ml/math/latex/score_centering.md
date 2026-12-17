@@ -8,13 +8,13 @@ note: blog2 is wrong on $2.3$ part, the algo differs from the paper
 RL objective:
 
 $$
-J(\theta) = \mathbb E_{a \sim p_\theta}\left[R(a)\right]
+J(\theta) = \mathbb E_{a \sim p_\theta}[R(a)]
 $$
 
 policy gradient:
 
 $$
-\nabla_\theta J(\theta) = \mathbb E_{a \sim p_\theta}\left[R(a)\nabla_\theta \log p_\theta(a)\right]
+\nabla_\theta J(\theta) = \mathbb E_{a \sim p_\theta}[R(a)\nabla_\theta \log p_\theta(a)]
 $$
 
 ## Score
@@ -42,14 +42,14 @@ $$
     &= \frac{1}{\sum_u e^{z_\theta(u)}} \nabla_\theta \sum_v e^{z_\theta(v)} \\
     &= \frac{\sum_v e^{z_\theta(v)} \nabla_\theta z_\theta (v)}{\sum_u e^{z_\theta(u)}} \\
     &= \sum_v p_\theta (v) J_\theta(v) \\
-    &= \mathbb E_{v \sim p_\theta}\left[J_\theta(v)\right]
+    &= \mathbb E_{v \sim p_\theta}[J_\theta(v)]
 \end{aligned}
 $$
 
 thus, the score can be regard as
 
 $$
-s_\theta(a) = J_\theta(a) - \mathbb E_{v \sim p_\theta}\left[J_\theta(v)\right]
+s_\theta(a) = J_\theta(a) - \mathbb E_{v \sim p_\theta}[J_\theta(v)]
 $$
 
 ### TIM (train inference mismatch)
@@ -57,33 +57,33 @@ $$
 when on policy
 
 $$
-\mathbb E_{a \sim p_\theta} \left[s_\theta(a)\right] = \mathbb E_{a \sim p_\theta} \left[J_\theta(a)\right] - \mathbb E_{v \sim p_\theta} \left[J_\theta(v)\right] = 0
+\mathbb E_{a \sim p_\theta} [s_\theta(a)] = \mathbb E_{a \sim p_\theta} [J_\theta(a)] - \mathbb E_{v \sim p_\theta} [J_\theta(v)] = 0
 $$
 
 when off policy (this is what we usually get, due to kernels, quantization, rollout staleness)
 
 $$
-\mathbb E_{a \sim q_\theta} \left[s_\theta(a)\right] = \mathbb E_{a \sim q_\theta} \left[J_\theta(a)\right] - \mathbb E_{v \sim p_\theta} \left[J_\theta(v)\right] \neq 0
+\mathbb E_{a \sim q_\phi} [s_\theta(a)] = \mathbb E_{a \sim q_\phi} [J_\theta(a)] - \mathbb E_{v \sim p_\theta} [J_\theta(v)] \neq 0
 $$
 
-this will be a problem when we are using advantage (reward - baseline), we want $g_p = \mathbb E_{a \sim p_\theta}\left[A(a) s_\theta(a)\right]$ but the sampler gives us $g_q$
+this will be a problem when we are using advantage (reward - baseline), we want $g_p = \mathbb E_{a \sim p_\theta}[A(a) s_\theta(a)]$ but the sampler gives us $g_q$
 
 $$
 \begin{aligned}
-g_q &= \mathbb E_{a \sim q_\theta}\left[A(a) s_\theta(a)\right] \\
-    &= \mathbb E_{a \sim q_\theta}\left[(R(a) - b) s_\theta(a)\right] \\
-    &= \mathbb E_{a \sim q_\theta}\left[R(a) s_\theta(a)\right] - b \mathbb E_{a \sim q_\theta}\left[s_\theta(a)\right]
+g_q &= \mathbb E_{a \sim q_\phi}[A(a) s_\theta(a)] \\
+    &= \mathbb E_{a \sim q_\phi}[(R(a) - b) s_\theta(a)] \\
+    &= \mathbb E_{a \sim q_\phi}[R(a) s_\theta(a)] - b \mathbb E_{a \sim q_\phi}[s_\theta(a)]
 \end{aligned}
 $$
 
-and we know $E_{a \sim q_\theta}\left[s_\theta(a)\right] \neq 0$ and the baseline term will have gradients
+and we know $E_{a \sim q_\phi}[s_\theta(a)] \neq 0$ and the baseline term will have gradients
 
 from covariance's perspective
 
 $$
 \begin{aligned}
-g_q &= \mathbb E_{a \sim q_\theta}\left[A(a) s_\theta(a)\right] \\
-    &= \mathrm{Cov}_ q (A(a), s_\theta(a)) + \mathbb E_q\left[A(a)\right] \mathbb E_q\left[s_\theta(a)\right]
+g_q &= \mathbb E_{a \sim q_\phi}[A(a) s_\theta(a)] \\
+    &= \mathrm{Cov}_ q (A(a), s_\theta(a)) + \mathbb E_q[A(a)] \mathbb E_q[s_\theta(a)]
 \end{aligned}
 $$
 
@@ -94,7 +94,7 @@ however the second term is a drift, which does not describe which token is bette
 the drift comes from 
 
 $$
-\mathbb E_{v \sim q_\theta}\left[s_\theta(v)\right] = \mathbb E_{v \sim q_\theta}\left[J_\theta(v)\right] - \mathbb E_{u \sim p_\theta}\left[J_\theta(u)\right]
+\mathbb E_{v \sim q_\phi}[s_\theta(v)] = \mathbb E_{v \sim q_\phi}[J_\theta(v)] - \mathbb E_{u \sim p_\theta}[J_\theta(u)]
 $$
 
 ## Solution
@@ -102,7 +102,7 @@ $$
 option 1: exact importance sampling
 
 $$
-\mathbb E_{a \sim p_\theta} \left[A(a) s_\theta(a)\right] = \mathbb E_{a \sim q_\theta} \left[\frac{p_\theta(a)}{q_\theta(a)} A(a) s_\theta(a)\right]
+\mathbb E_{a \sim p_\theta} [A(a) s_\theta(a)] = \mathbb E_{a \sim q_\phi} \left[\frac{p_\theta(a)}{q_\phi(a)} A(a) s_\theta(a)\right]
 $$
 
 problem: importance sampling corrects TIM at cost of increased variance, we have to do tis/mis in practice (truncated, which introduces bias again), or increase batch size (expensive)
@@ -114,13 +114,13 @@ replace the $s_\theta(a)$ with $\tilde s_\theta(a)$:
 $$
 \begin{aligned}
 \tilde s_\theta(a)
-    &= J_\theta(a) - \mathbb E_{v \sim q_\theta}\left[J_\theta(v)\right] \\
-    &= s_\theta(a) - \mathbb E_{v \sim q_\theta}\left[s_\theta(v)\right]
+    &= J_\theta(a) - \mathbb E_{v \sim q_\phi}[J_\theta(v)] \\
+    &= s_\theta(a) - \mathbb E_{v \sim q_\phi}[s_\theta(v)]
 \end{aligned}
 $$
 
 $$
-\text{where} \quad \mathbb E_{v \sim q_\theta}\left[s_\theta(v)\right] = \mathbb E_{v \sim q_\theta}\left[J_\theta(v)\right] - \mathbb E_{u \sim p_\theta}\left[J_\theta(u)\right]
+\text{where} \quad \mathbb E_{v \sim q_\phi}[s_\theta(v)] = \mathbb E_{v \sim q_\phi}[J_\theta(v)] - \mathbb E_{u \sim p_\theta}[J_\theta(u)]
 $$
 
 thus, we define $g_q^{SC}$ as
@@ -128,16 +128,16 @@ thus, we define $g_q^{SC}$ as
 $$
 \begin{aligned}
 g_q^{\mathrm{SC}}
-    &= \mathbb E_{a \sim q_\theta}\left[(R(a) - b) \tilde s_\theta(a)\right] \\
-    &= \mathbb E_{a \sim q_\theta}\left[R(a) \tilde s_\theta(a)\right]
-       - b \mathbb E_{a \sim q_\theta}\left[\tilde s_\theta(a)\right]\\
+    &= \mathbb E_{a \sim q_\phi}[(R(a) - b) \tilde s_\theta(a)] \\
+    &= \mathbb E_{a \sim q_\phi}[R(a) \tilde s_\theta(a)]
+       - b \mathbb E_{a \sim q_\phi}[\tilde s_\theta(a)]\\
     &= \mathrm{Cov}_ q\left(R(a), J_\theta(a)\right)
 \end{aligned}
 $$
 
 ## Open Question
 
-score centering removes the darift term and leaves the covariance under $q_\theta$, which can still differ from the on-policy gradient $g_p$.
+score centering removes the darift term and leaves the covariance under $q_\phi$, which can still differ from the on-policy gradient $g_p$.
 
 Rewiew following way to fix:
 
@@ -148,19 +148,19 @@ the idea is to derive the clean learning signal $\mathrm{Cov}_ p(A(a), s_\theta)
 assume importance sampling ratio is $w$
 
 $$
-w(a) = \frac{p_\theta(a)}{q_\theta(a)} 
+w(a) = \frac{p_\theta(a)}{q_\phi(a)} 
 $$
 
 and define the weighted score $\tilde s_\theta^w$ as
 
 $$
-\tilde s_\theta^w = w(a)s_\theta - \mathbb E_q \left[w(a)s_\theta\right]
+\tilde s_\theta^w = w(a)s_\theta - \mathbb E_q [w(a)s_\theta]
 $$
 
 the drift term will still be 0
 
 $$
-\mathbb E_{a \sim q_\theta} \left[\tilde s_\theta^w \right] = \mathbb E_{a \sim q_\theta} \left[w(a) s_\theta \right] - \mathbb E_{a \sim q_\theta} \left[w(a) s_\theta \right] = 0
+\mathbb E_{a \sim q_\phi} [\tilde s_\theta^w] = \mathbb E_{a \sim q_\phi} [w(a) s_\theta] - \mathbb E_{a \sim q_\phi} [w(a) s_\theta] = 0
 $$
 
 thus, the policy gradient $g_q^{IS,SC}$ will be 
@@ -168,10 +168,10 @@ thus, the policy gradient $g_q^{IS,SC}$ will be
 $$
 \begin{aligned}
 g_q^{IS,SC}
-    &= \mathbb E_{a \sim q_\theta} \left[A(a)\tilde s_\theta^w \right] \\
-    &= \mathbb E_{a \sim q_\theta} \left[A(a) w(a)s_\theta \right] \\
-    &= \mathbb E_{a \sim p_\theta} \left[A(a) s_\theta \right] \\
-    &= \mathrm{Cov}_ p(A(a), s_\theta) + \mathbb E_p\left[A(a)\right] \mathbb E_p\left[s_\theta\right] \\
+    &= \mathbb E_{a \sim q_\phi} [A(a)\tilde s_\theta^w] \\
+    &= \mathbb E_{a \sim q_\phi} [A(a) w(a)s_\theta] \\
+    &= \mathbb E_{a \sim p_\theta} [A(a) s_\theta] \\
+    &= \mathrm{Cov}_ p(A(a), s_\theta) + \mathbb E_p[A(a)] \mathbb E_p[s_\theta] \\
     &= \mathrm{Cov}_ p(A(a), s_\theta)
 \end{aligned}
 $$
@@ -179,3 +179,24 @@ $$
 This makes the policy gradient clean but note that due to high variance of importance sampling, in practice we need to use tis/mis which will introduce bias
 
 ### KL penalty + score centering
+
+considering the KL term between $q_\phi$ and $p_\theta$:
+
+$$
+D_{KL}(q_\phi || p_\theta) = \mathbb E_{a \sim q_\phi} \left[\log \frac{q_\phi(a)}{p_\theta(a)} \right]
+$$
+
+calculate its derivative against $\theta$
+
+$$
+\nabla_\theta D_{KL}(q_\phi || p_\theta) = - \mathbb E_{a \sim q_\phi} [\nabla_\theta \log p_\theta(a)] = -\mathbb E_{q_\phi} [s_\theta]
+$$
+
+thus, the derivative of forward kl is equal to negative drift
+
+it's an open question if we can do score centering + kl, score centering provides clean learning signal $\mathrm{Cov}(A, J_\theta)$, either on $p$ (adjusted) or $q$ distribution (unadjusted), and kl term provides regularization to avoid policy model drifting from reference too far
+
+$$
+g^{SC, KL} = \mathrm{Cov}(A, J_\theta) + \beta(\mathbb E_{q_\phi}[J_\theta] - \mathrm E_{p_\theta}[J_\theta])
+$$
+
