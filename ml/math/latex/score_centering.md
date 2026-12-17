@@ -76,7 +76,7 @@ $$
 \mathbb E_{a \sim p_\theta} \left[A(a) s_\theta(a)\right] = \mathbb E_{a \sim q_\theta} \left[\frac{p_\theta(a)}{q_\theta(a)} A(a) s_\theta(a)\right] \\
 $$
 
-- problem: exact IS has high variance, we have to do tis/mis (truncated, which cause bias again), or increase batch size (expensive)
+- problem: IS corrects TIM at cost of increased variance, we have to do tis/mis (truncated, which introduces bias again), or increase batch size (expensive)
 
 option 2: score centering
 

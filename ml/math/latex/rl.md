@@ -37,3 +37,35 @@ thus,
 ```
 
 where $A_t$ is the advantage, used to replace the raw reward and reduce the variance of gradient estimation
+
+----
+
+relationship with SFT
+
+the policy gradient of REINFORCE is:
+$$
+g_{\text{PG}} = \mathbb{E}_{y\sim q} \left[A(x,y)\nabla_\theta \log p_\theta(y|x)\right]
+$$
+
+where as $p$ is trainer, $q$ is sampler, $A(x, y)$ is advantage.
+
+the gradient of SFT is:
+
+$$
+g_{\text{SFT}} = \mathbb{E}_{y \sim D} \left[\nabla_\theta \log p_\theta(y|x)\right]
+$$
+
+where as $p$ is trainer, $D$ is off-policy distribution
+
+if $A(x,y) \in \{0, 1\}$, REINFORCE will become rejection sampling finetuning and policy gradient reduces to SFT (only positive samples contribute to gradient, negative samples are filtered out).
+
+the difference between REINFORCE and SFT comes from:  
+- reward mode, like grpo doing group centering, negative samples also contribute to policy gradient
+- staleness, online RL is 0 staleness, async RL is bounded staleness, SFT is infinite staleness.
+
+stability observation is:
+- offline RL + 0/1 advantage is stable
+- online RL + group-centered is stable
+- the rest is unstable
+
+(still need to figure out why...)
