@@ -160,7 +160,7 @@ $$
 the drift term will still be 0
 
 $$
-\mathbb E_{a \sim q_\theta} \left[\tilde s_\theta^w \right] = \mathbb E_{a \sim q_\theta} \left[w(a) s_\theta \right] - E_q[w(a) s_\theta] = 0
+\mathbb E_{a \sim q_\theta} \left[\tilde s_\theta^w \right] = \mathbb E_{a \sim q_\theta} \left[w(a) s_\theta \right] - \mathbb E_{a \sim q_\theta} \left[w(a) s_\theta \right] = 0
 $$
 
 thus, the policy gradient $g_q^{IS,SC}$ will be 
@@ -178,3 +178,4 @@ $$
 
 This makes the policy gradient clean but note that due to high variance of importance sampling, in practice we need to use tis/mis which will introduce bias
 
+### KL penalty + score centering
