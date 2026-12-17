@@ -141,24 +141,35 @@ Rewiew following way to fix:
 
 ### importance sampling + score centering
 
-the idea is to adjust $g_q^{SC}$ to $g_p^{SC}$
+the idea is to derive the clean learning signal $\operatorname{Cov}_p(A(a), s_\theta)$ from $g_q^{SC}$
 
-assume importance sampling ratio is $r$
-
-$$
-r(a) = \frac{p_\theta(a)}{q_\theta(a)} 
-$$
-
-then we have policy gradient $g_p^{IS,SC}$
+assume importance sampling ratio is $w$
 
 $$
-g_q^{IS,SC} = \mathbb E_{a \sim q_\theta} \left[r(a) A(a) \tilde s_\theta(a) \right] \\
-= \mathbb E_{a \sim p_\theta} \left[A(a) \tilde s_\theta(a) \right]
+w(a) = \frac{p_\theta(a)}{q_\theta(a)} 
 $$
 
-this will bring drift term back again
+and define the weighted score $\tilde s_\theta^w$ as
 
 $$
-\mathbb E_{v \sim p_\theta} \left[\tilde s_\theta(v) \right] = \mathbb E_{v \sim p_\theta} \left[J_\theta(v)\right] - \mathbb E_{u \sim q_\theta} \left[J_\theta(u)\right]
+\tilde s_\theta^w = w(a)s_\theta - \mathbb E_q \left[w(a)s_\theta\right]
 $$
 
+the drift term will still be 0
+
+$$
+\mathbb E_{a \sim q_\theta} \left[\tilde s_\theta^w \right] = \mathbb E_{a \sim q_\theta} \left[w(a) s_\theta \right] - E_q[w(a) s_\theta] = 0
+$$
+
+thus, the policy gradient $g_q^{IS,SC}$ will be 
+
+$$
+\begin{aligned}
+g_q^{IS,SC}
+    &= \mathbb E_{a \sim q_\theta} \left[A(a)\tilde s_\theta^w \right] \\
+    &= \mathbb E_{a \sim q_\theta} \left[A(a) w(a)s_\theta \right] \\
+    &= \mathbb E_{a \sim p_\theta} \left[A(a) s_\theta \right] \\
+    &= \operatorname{Cov}_p(A(a), s_\theta) + \mathbb E_p\left[A(a)\right] \mathbb E_p\left[s_\theta\right] \\
+    &= \operatorname{Cov}_p(A(a), s_\theta)
+\end{aligned}
+$$
