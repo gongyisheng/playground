@@ -1,5 +1,11 @@
 # Matrix
 
+## Inner product / Dot product
+
+$$
+\langle a, b \rangle = \lVert a \rVert \lVert b \rVert cos \theta = \sum_{i=1}^n a_i b_i
+$$
+
 ## Spectral theorem 谱定理
 
 Every real symmetric matrix $A\in\mathbb{R}^{n\times n}$ has an orthonormal basis of eigenvectors $q_1,\ldots,q_n$ with real eigenvalues $\lambda_1,\ldots,\lambda_n$. Equivalently,

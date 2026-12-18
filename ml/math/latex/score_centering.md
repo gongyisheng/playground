@@ -200,3 +200,42 @@ $$
 g^{SC, KL} = \mathrm{Cov}(A, J_\theta) + \beta(\mathbb E_{q_\phi}[J_\theta] - \mathrm E_{p_\theta}[J_\theta])
 $$
 
+### relationship between $D_{KL}(q_\phi \vert q_\theta)$ and $g_p - g_q$
+
+besides, considering the different between $g_p$ and $g_q$
+
+$$
+g_p = \mathbb E_{a \sim p} [A(a)\nabla_\theta\log p(a)] \\
+g_q = \mathbb E_{a \sim q} [A(a)\nabla_\theta\log p(a)]
+$$
+
+thus, we define gradient bias as
+
+$$
+b_{p,q} = g_q - g_p = \sum_a (q_\phi(a) - p_\theta(a)) A(a) \nabla_\theta\log p_\theta(a)
+$$
+
+if we assume there exists a boundry $B$ holds for the following
+
+$$
+\begin{aligned}
+\lVert g_q - g_p \rVert
+    &\leq \sum_a \lvert q_\phi(a) - p_\theta(a) \rvert \lVert A(a) s_\theta(a) \rVert \\
+    &\leq B \sum_a \lvert q_\phi(a) - p_\theta(a) \rvert
+\end{aligned}
+$$
+
+and according to pinskey inequality
+
+$$
+\sum_a \lvert q_\phi(a) - p_\theta(a) \rvert \leq \sqrt{2D_{KL}(q_\phi \Vert p_\theta)}
+$$
+
+thus, we get
+
+$$
+\lVert g_q - g_p \rVert \leq B\sqrt{2D_{KL}(q_\phi \Vert p_\theta)}
+$$
+
+which means we can control the error between $g_q$ (sampler relative local update) and $g_p$ (current policy local update) by controling $D_{KL}(q_\phi \vert q_\theta)$
+
