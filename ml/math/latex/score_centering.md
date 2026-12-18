@@ -52,7 +52,7 @@ $$
 s_\theta(a) = J_\theta(a) - \mathbb E_{v \sim p_\theta}[J_\theta(v)]
 $$
 
-### TIM (train inference mismatch)
+## TIM (train inference mismatch)
 
 when on policy
 
@@ -102,7 +102,11 @@ $$
 option 1: exact importance sampling
 
 $$
-\mathbb E_{a \sim p_\theta} [A(a) s_\theta(a)] = \mathbb E_{a \sim q_\phi} \left[\frac{p_\theta(a)}{q_\phi(a)} A(a) s_\theta(a)\right]
+\begin{aligned}
+\mathbb E_{a \sim p_\theta} [A(a) s_\theta(a)]
+    &= \mathbb E_{a \sim q_\phi} \left[\frac{p_\theta(a)}{q_\phi(a)} A(a) s_\theta(a)\right] \\
+    &= \mathrm{Cov}_p(R(a), J_\theta(a))
+\end{aligned}
 $$
 
 problem: importance sampling corrects TIM at cost of increased variance, we have to do tis/mis in practice (truncated, which introduces bias again), or increase batch size (expensive)
