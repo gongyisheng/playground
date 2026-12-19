@@ -139,6 +139,14 @@ g_q^{\mathrm{SC}}
 \end{aligned}
 $$
 
+however, it's hard to get $\mathbb E_{v \sim q_\phi}[s_\theta(v)]$ under full vocabulary, we need to use monte carlo to estimate its value, assume we generate $K$ samples from $q_\phi$
+
+$$
+\mathbb E_{v \sim q_\phi} [J_\theta(v)] \approx \frac{1}{K} \sum_{k=1}^{K} J_\theta(v_k)
+$$
+
+an improvement is to use head-tail sampling, for head tokens (high proba) we use accurate $q_\phi(a)$, for tail tokens (low proba) we use monte-carlo to estimate
+
 ## Open Question
 
 score centering removes the darift term and leaves the covariance under $q_\phi$, which can still differ from the on-policy gradient $g_p$.
