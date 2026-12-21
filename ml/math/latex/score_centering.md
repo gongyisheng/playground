@@ -149,7 +149,7 @@ an improvement is to use head-tail sampling, for head tokens (high proba) we use
 
 ## Discussion
 
-score centering removes the darift term and leaves the covariance under $q_\phi$, which can still differ from the on-policy gradient $g_p$.
+score centering removes the drift term and leaves the covariance under $q_\phi$, which can still differ from the on-policy gradient $g_p$.
 
 Rewiew following way to fix:
 
@@ -188,9 +188,37 @@ g_q^{IS,SC}
 \end{aligned}
 $$
 
-This makes the policy gradient clean but note that due to high variance of importance sampling, in practice we need to use tis/mis which will introduce bias
+this makes the policy gradient clean but note that due to high variance of importance sampling, in practice we need to use tis/mis which will introduce bias. 
 
-Besides, unclipped importance sampling + score centering is equivalent to unclipped importance sampling since the drift term $\mathbb E_q[A(a)] \mathbb E_q[w(a)s_\theta] = 0$
+use tis as an example, let $\bar w(a) = \min(w(a), C)$. truncation can make $\mathbb E_q[\bar w(a)s_\theta(a)]$ nonzero, so we center the weighted score after truncation
+
+$$
+\tilde s_\theta^{\bar w}(a) = \bar w(a)s_\theta(a) - \mathbb E_{v \sim q_\phi}[\bar w(v)s_\theta(v)]
+$$
+
+and the policy gradient will be
+
+$$
+\begin{aligned}
+g_q^{TIS,SC}
+    &= \mathbb E_{a \sim q_\phi}[A(a)\tilde s_\theta^{\bar w}(a)] \\
+    &= \mathbb E_{a \sim q_\phi}\left[A(a)\left(\bar w(a)s_\theta(a) - \mathbb E_{v \sim q_\phi}[\bar w(v)s_\theta(v)]\right)\right] \\
+    &= \mathbb E_{a \sim q_\phi}[A(a)\bar w(a)s_\theta(a)] - \mathbb E_{a \sim q_\phi}[A(a)]\mathbb E_q[\bar w(a)s_\theta(a)] \\
+    &= \mathrm{Cov}_q\left(A(a), \bar w(a)s_\theta(a)\right)
+\end{aligned}
+$$
+
+compare with tis w/o score centering, tis w/ score centering cancels the drift term but preserve the covariance bias introduced by truncation
+
+$$
+\begin{aligned}
+g_q^{TIS}
+    &= \mathbb E_{a \sim q_\phi} [A(a) \bar w(a)s_\theta(a)] \\
+    &= \mathrm{Cov}_q(A(a), \bar w(a)s_\theta(a)) + \mathbb E_q[A(a)] \mathbb E_q[\bar w(a) s_\theta(a)]
+\end{aligned}
+$$
+
+besides, unclipped importance sampling + score centering is equivalent to unclipped importance sampling since the drift term $\mathbb E_q[A(a)] \mathbb E_q[w(a)s_\theta] = 0$
 
 ### KL penalty + score centering
 
