@@ -147,7 +147,7 @@ $$
 
 an improvement is to use head-tail sampling, for head tokens (high proba) we use accurate $q_\phi(a)$, for tail tokens (low proba) we use monte-carlo to estimate
 
-## Open Question
+## Discussion
 
 score centering removes the darift term and leaves the covariance under $q_\phi$, which can still differ from the on-policy gradient $g_p$.
 
@@ -189,6 +189,8 @@ g_q^{IS,SC}
 $$
 
 This makes the policy gradient clean but note that due to high variance of importance sampling, in practice we need to use tis/mis which will introduce bias
+
+Besides, unclipped importance sampling + score centering is equivalent to unclipped importance sampling since the drift term $\mathbb E_q[A(a)] \mathbb E_q[w(a)s_\theta] = 0$
 
 ### KL penalty + score centering
 
