@@ -328,4 +328,4 @@ $$
 \end{aligned}
 $$
 
-the second term generate bias, which is demonstrated in [deepseek v3.2](https://arxiv.org/pdf/2512.02556#page=8) and [cognition swe 1.7](https://cognition.com/blog/swe-1-7#preserving-entropy) technical report. generally speaking topp/topk sampling prevents entropy collapse and stablize training.
+and it will the generate bias, which is demonstrated in [deepseek v3.2](https://arxiv.org/pdf/2512.02556#page=8) and [cognition swe 1.7](https://cognition.com/blog/swe-1-7#preserving-entropy) technical report. generally speaking topp/topk sampling prevents entropy collapse and stablize training.
