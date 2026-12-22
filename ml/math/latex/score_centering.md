@@ -288,8 +288,8 @@ $$
 Z_\phi = \sum_{v \in S_q} q_\phi(v),  \qquad 
 q'_\phi(a)= 
 \begin{cases} 
-\frac{q_\phi(a)}{Z_\phi}, & a\in S_q \\ 
-0, & a\notin S_q \\
+\frac{q_\phi(a)}{Z_\phi}, & a\in S_{q_\phi} \\ 
+0, & a\notin S_{q_\phi} \\
 \end{cases}
 $$
 
