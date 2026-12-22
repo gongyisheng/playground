@@ -322,7 +322,7 @@ $$
 \begin{aligned}
 \mathbb E_{q'_\phi}[w(a)s_\theta]
 &=\sum_{a\in S_\phi}q'_\phi(a) \frac{p_\theta(a)}{q'_\phi(a)} s_\theta\\
-&=\sum_{a\in S_\phi}p'_\theta(a) s_\theta\\
+&=\sum_{a\in S_\phi}p_\theta(a) s_\theta\\
 &=\nabla_\theta\sum_{a\in S_\phi}p_\theta(a)\\
 &=\nabla_\theta Z_\theta \neq 0
 \end{aligned}
