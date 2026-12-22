@@ -111,6 +111,8 @@ $$
 
 problem: importance sampling corrects TIM at cost of increased variance, we have to do tis/mis in practice (truncated, which introduces bias again), or increase batch size (expensive)
 
+besides, need to avoid using topk/topp sampling when using exact importance sampling
+
 option 2: score centering
 
 replace the $s_\theta(a)$ with $\tilde s_\theta(a)$:
@@ -149,15 +151,12 @@ an improvement is to use head-tail sampling, for head tokens (high proba) we use
 
 ## Discussion
 
-score centering removes the drift term and leaves the covariance under $q_\phi$, which can still differ from the on-policy gradient $g_p$.
-
-Rewiew following way to fix:
 
 ### importance sampling + score centering
 
-the idea is to derive the clean learning signal $\mathrm{Cov}_ p(A(a), s_\theta)$ from $g_q^{SC}$
+score centering removes the drift term and leaves the covariance under $q_\phi$, which can still differ from the on-policy gradient $g_p$, the idea of applying importance sampling is to derive the clean learning signal $\mathrm{Cov}_ p(A(a), s_\theta)$ from $g_q^{SC}$
 
-assume importance sampling ratio is $w$
+Assume $q_\phi$ covers the support of $p_\theta$ and define the importance sampling ratio $w$
 
 $$
 w(a) = \frac{p_\theta(a)}{q_\phi(a)} 
@@ -242,7 +241,7 @@ $$
 g^{SC, KL} = \mathrm{Cov}(A, J_\theta) + \beta(\mathbb E_{q_\phi}[J_\theta] - \mathrm E_{p_\theta}[J_\theta])
 $$
 
-### relationship between $D_{KL}(q_\phi \vert q_\theta)$ and $g_p - g_q$
+### relationship between $D_{KL}(q_\phi \Vert p_\theta)$ and $g_p - g_q$
 
 besides, considering the different between $g_p$ and $g_q$
 
@@ -279,5 +278,54 @@ $$
 \lVert g_q - g_p \rVert \leq B\sqrt{2D_{KL}(q_\phi \Vert p_\theta)}
 $$
 
-which means we can control the error between $g_q$ (sampler relative local update) and $g_p$ (current policy local update) by controling $D_{KL}(q_\phi \vert q_\theta)$
+thus, controlling $D_{KL}(q_\phi \Vert p_\theta)$ bounds the distance between $g_q$ and $g_p$.
 
+### top-k and top-p sampling
+
+top-k and top-p change the rollout distribution by renormalizing $q_\phi$ over the retained tokens $S_q$
+
+$$
+Z_\phi = \sum_{v \in S_q} q_\phi(v),  \qquad 
+q'_\phi(a)= 
+\begin{cases} 
+\frac{q_\phi(a)}{Z_\phi}, & a\in S_q \\ 
+0, & a\notin S_q \\
+\end{cases}
+$$
+
+for trainer side we need to do sampling-support replay on $S_q$
+
+$$
+Z_\theta = \sum_{v \in S_{q_\phi}} p_\theta(v), \qquad 
+p'_\theta(a)= 
+\begin{cases} 
+\frac{p_\theta(a)}{Z_\theta}, & a\in S_{q_\phi} \\ 
+0, & a\notin S_{q_\phi} \\
+\end{cases}
+$$
+
+and then we calculate the importance sampling ratio $r'(a) = \frac{p'_\theta(a)}{q'_\phi(a)}$
+
+we do sampling-support replay due to the requirement of importance sampling. $p'_\theta$ should meet 2 requirements:
+
+$$
+\mathrm{supp}(p'_\theta) \subseteq S_{q_\phi}
+$$
+
+$$
+\sum_{a \in S_{q_\phi}} p'_\theta(a) = 1
+$$
+
+if the second requirement is violated, 
+
+$$
+\begin{aligned}
+\mathbb E_{q'_\phi}[w(a)s_\theta]
+&=\sum_{a\in S_\phi}q'_\phi(a) \frac{p_\theta(a)}{q'_\phi(a)} s_\theta\\
+&=\sum_{a\in S_\phi}p'_\theta(a) s_\theta\\
+&=\nabla_\theta\sum_{a\in S_\phi}p_\theta(a)\\
+&=\nabla_\theta Z_\theta \neq 0
+\end{aligned}
+$$
+
+the second term generate bias, which is demonstrated in [deepseek v3.2](https://arxiv.org/pdf/2512.02556#page=8) and [cognition swe 1.7](https://cognition.com/blog/swe-1-7#preserving-entropy) technical report. generally speaking topp/topk sampling prevents entropy collapse and stablize training.
