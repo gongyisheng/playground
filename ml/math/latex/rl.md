@@ -1,6 +1,8 @@
 # Reinforcement Learning
 focus on ppo/grpo here
 
+## objective
+
 objective: given a model $\pi_\theta$ and a prompt x, calculate the expectation of its answers' (rollouts) reward
 ```math
 J(\theta)=\mathbb E_{y\sim\pi_\theta(\cdot|x)}[R(x,y)]
@@ -38,13 +40,11 @@ thus,
 
 where $A_t$ is the advantage, used to replace the raw reward and reduce the variance of gradient estimation
 
-----
-
-relationship with SFT
+### relationship with SFT
 
 the policy gradient of REINFORCE is:
 $$
-g_{\text{PG}} = \mathbb{E}_{y\sim q} \left[A(x,y)\nabla_\theta \log p_\theta(y|x)\right]
+g_{\text{RL}} = \mathbb{E}_{y\sim q} \left[A(x,y)\nabla_\theta \log p_\theta(y|x)\right]
 $$
 
 where as $p$ is trainer, $q$ is sampler, $A(x, y)$ is advantage.
