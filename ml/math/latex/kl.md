@@ -17,7 +17,9 @@ $$
 K1 is unbiased but has high variance, K2 has low variance but biased, K3 is both unbiased and has low variance
 
 $$
-K1 = -\log r \\
-K2 = \frac{1}{2}(\log r)^2 \\
-K3 = (r - 1) - \log r
+\begin{aligned}
+K1 &= -\log r \\
+K2 &= \frac{1}{2}(\log r)^2 \\
+K3 &= (r - 1) - \log r
+\end{aligned}
 $$
