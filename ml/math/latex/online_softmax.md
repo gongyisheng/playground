@@ -25,8 +25,10 @@ $$
 we need to track two values during the process, the running maximum $m_t$ and running sum $d_t$
 
 $$
-w_i^{(t)} = e^{z_i - m_t} \\
-d_t = \sum_{i=1}^t w_i^{(t)}
+\begin{aligned}
+w_i^{(t)} &= e^{z_i - m_t} \\
+d_t       &= \sum_{i=1}^t w_i^{(t)}
+\end{aligned}
 $$
 
 
@@ -39,9 +41,11 @@ $$
 since the max never decreases, $\alpha_t \le 1$, update $w_i^{(t)}$ and $d_t$
 
 $$
-w_i^{(t)} = e^{z_i - m_t} \quad i < t \\
-= \alpha_t e^{z_i - m_{t-1}} \\
-= \alpha_t w_i^{(t-1)}
+\begin{aligned}
+w_i^{(t)} &= e^{z_i - m_t} \quad i < t \\
+          &= \alpha_t e^{z_i - m_{t-1}} \\
+          &= \alpha_t w_i^{(t-1)}
+\end{aligned}
 $$
 
 $$
