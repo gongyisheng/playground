@@ -1,12 +1,14 @@
 # KL
 
-Monte-Carlo approximations of KL divergence
+ref: [blog](http://joschu.net/blog/kl-approx.html)
+
+## Estimator
+
+monte-carlo approximations of KL divergence
 
 $$
 D_{KL}(q||p) = \mathbb E_{x \sim p} \left[\log \frac{q(x)}{p(x)}\right] = \sum_x q(x) \log \frac{q(x)}{p(x)}
 $$
-
-## Estimator
 
 define ratio $r$ 
 
